@@ -1,315 +1,250 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Depo Stok Takip</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-:root{
-  --bg:#0f1117;--bg2:#181c25;--bg3:#1e2330;--border:#2a2f3e;
-  --text:#e8eaf0;--text2:#8b91a8;--text3:#555c74;
-  --green:#4ade80;--green-dim:#1a3d2b;--green-text:#86efac;
-  --amber:#fbbf24;--amber-dim:#3d2e0a;--amber-text:#fde68a;
-  --blue:#60a5fa;--blue-dim:#1a2a3d;--blue-text:#93c5fd;
-  --red:#f87171;--red-dim:#3d1a1a;
-  --radius:8px;--font:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;font-size:14px}
-.app{max-width:720px;margin:0 auto;padding:16px}
-.header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 20px;border-bottom:1px solid var(--border);margin-bottom:20px}
-.header-left h1{font-size:18px;font-weight:600;font-family:var(--mono);letter-spacing:-0.5px;color:var(--text)}
-.header-left h1 span{color:var(--amber)}
-.header-left p{font-size:11px;color:var(--text3);margin-top:3px;font-family:var(--mono)}
-.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.flow{display:flex;align-items:center;gap:6px;margin-bottom:20px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-size:11px;font-family:var(--mono);overflow-x:auto}
-.flow-step{white-space:nowrap;padding:4px 8px;border-radius:4px;font-weight:500}
-.flow-step.s1{background:var(--bg3);color:var(--text2)}
-.flow-step.s2{background:var(--amber-dim);color:var(--amber-text)}
-.flow-step.s3{background:var(--green-dim);color:var(--green-text)}
-.flow-arrow{color:var(--text3);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
-.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
-.stat-n{font-size:30px;font-weight:600;font-family:var(--mono);line-height:1}
-.stat-l{font-size:10px;color:var(--text2);margin-top:5px;text-transform:uppercase;letter-spacing:.5px}
-.stat-n.g{color:var(--green)}.stat-n.a{color:var(--amber)}.stat-n.b{color:var(--blue)}
-.tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:3px;margin-bottom:16px;overflow-x:auto}
-.tab{flex:1;padding:8px 10px;border:none;background:transparent;border-radius:6px;font-size:12px;font-weight:400;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:var(--font)}
-.tab.active{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
-.tab i{margin-right:4px}
-.section{display:none}.section.active{display:block}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
-.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;font-family:var(--mono)}
-.card-sub{font-size:11px;color:var(--text3);margin-bottom:14px}
-.form-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-.fg{flex:1;min-width:100px}
-.fg label{display:block;font-size:11px;color:var(--text2);margin-bottom:4px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.3px}
-.fg input,.fg select{width:100%;padding:9px 11px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg3);color:var(--text);font-family:var(--font);outline:none;transition:border .15s}
-.fg input:focus,.fg select:focus{border-color:var(--blue)}
-.fg.sm{max-width:80px}
-.fg select option{background:var(--bg2)}
-.btn{padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg3);color:var(--text);font-size:13px;cursor:pointer;transition:all .15s;font-family:var(--font);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
-.btn:hover{border-color:var(--text2)}
-.btn.primary{background:var(--blue-dim);border-color:var(--blue);color:var(--blue-text)}
-.btn.amber{background:var(--amber-dim);border-color:var(--amber);color:var(--amber-text)}
-.btn.success{background:var(--green-dim);border-color:var(--green);color:var(--green-text)}
-.btn.danger{background:var(--red-dim);border-color:var(--red);color:var(--red);padding:7px 10px;font-size:12px}
-.tcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
-.tcard table{width:100%;border-collapse:collapse;font-size:13px}
-.tcard th{padding:9px 12px;text-align:left;font-size:10px;font-weight:500;color:var(--text3);border-bottom:1px solid var(--border);background:var(--bg3);text-transform:uppercase;letter-spacing:.5px;font-family:var(--mono)}
-.tcard td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
-.tcard tr:last-child td{border-bottom:none}
-.tcard tr:hover td{background:var(--bg3)}
-.empty{text-align:center;padding:24px;color:var(--text3);font-size:13px}
-.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;font-family:var(--mono)}
-.bb{background:var(--blue-dim);color:var(--blue-text)}.ba{background:var(--amber-dim);color:var(--amber-text)}.bg{background:var(--green-dim);color:var(--green-text)}.bgr{background:var(--bg3);color:var(--text3)}
-.log-entry{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
-.log-entry:last-child{border-bottom:none}
-.log-time{font-family:var(--mono);font-size:10px;color:var(--text3);min-width:95px;padding-top:2px}
-.sec-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-family:var(--mono);margin-bottom:8px}
-.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-#loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:12px}
-#loading-overlay p{font-family:var(--mono);font-size:13px;color:var(--text2)}
-.spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--amber);border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 18px;font-size:13px;color:var(--text);z-index:1000;transition:transform .25s;pointer-events:none;white-space:nowrap}
-#toast.show{transform:translateX(-50%) translateY(0)}
-@media(max-width:480px){
-  .stat-n{font-size:24px}
-  .form-row{flex-direction:column}.fg{min-width:unset;max-width:unset!important}.btn{width:100%;justify-content:center}
-  .tabs .tab{font-size:11px;padding:7px 6px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Depo Stok Takip</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f3f4f6; color: #111827; }
+    header { background: #111827; color: white; padding: 16px; text-align: center; }
+    .container { max-width: 1100px; margin: auto; padding: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    button { border: 0; border-radius: 10px; padding: 12px; font-weight: bold; cursor: pointer; }
+    .tab-btn { background: #e5e7eb; color: #111827; }
+    .tab-btn.active { background: #2563eb; color: white; }
+    .card { background: white; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .summary-card { text-align: center; }
+    .summary-card h2 { margin: 8px 0; font-size: 32px; }
+    .summary-card p { margin: 0; color: #6b7280; }
+    input, select { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; margin: 6px 0 12px; }
+    label { font-weight: bold; }
+    .primary { background: #2563eb; color: white; width: 100%; }
+    .success { background: #16a34a; color: white; width: 100%; }
+    .warning { background: #f59e0b; color: white; width: 100%; }
+    .danger { background: #dc2626; color: white; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #f9fafb; }
+    .hidden { display: none; }
+    .status { font-size: 13px; padding: 8px; border-radius: 8px; margin-bottom: 10px; background: #eef2ff; color: #3730a3; }
+    @media(max-width: 800px) {
+      .tabs { grid-template-columns: 1fr 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      table { font-size: 13px; }
+      th, td { padding: 8px; }
+    }
+  </style>
 </head>
 <body>
-<div id="loading-overlay"><div class="spinner"></div><p>Veriler yükleniyor...</p></div>
-<div id="toast"></div>
-<div class="app">
-  <div class="header">
-    <div class="header-left">
-      <h1><span>▮</span> DEPO STOK TAKİP</h1>
-      <p><span class="sync-dot"></span><span id="last-update">bağlanılıyor...</span></p>
-    </div>
-    <button class="btn" onclick="exportExcel()"><i class="ti ti-file-spreadsheet"></i> Excel</button>
-  </div>
-  <div class="flow">
-    <span class="flow-step s1"><i class="ti ti-hammer"></i> ÜRETİM</span>
-    <span class="flow-arrow">→</span>
-    <span class="flow-step s2"><i class="ti ti-droplet"></i> BOYAHANE</span>
-    <span class="flow-arrow">→</span>
-    <span class="flow-step s3"><i class="ti ti-building-warehouse"></i> DEPO</span>
-  </div>
-  <div class="stats">
-    <div class="stat"><div class="stat-n g" id="stat-depo">0</div><div class="stat-l">Depoda</div></div>
-    <div class="stat"><div class="stat-n a" id="stat-boya">0</div><div class="stat-l">Boyada</div></div>
-    <div class="stat"><div class="stat-n b" id="stat-total">0</div><div class="stat-l">Toplam</div></div>
-  </div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard"></i>Özet</button>
-    <button class="tab" onclick="switchTab('depo')"><i class="ti ti-building-warehouse"></i>Depo</button>
-    <button class="tab" onclick="switchTab('boya')"><i class="ti ti-droplet"></i>Boyaya</button>
-    <button class="tab" onclick="switchTab('return')"><i class="ti ti-arrow-back"></i>Döndü</button>
-    <button class="tab" onclick="switchTab('logs')"><i class="ti ti-history"></i>Kayıtlar</button>
-  </div>
-  <div id="sec-dashboard" class="section active">
-    <div class="sec-title">Ürün Bazlı Durum</div>
-    <div class="tcard"><table>
-      <thead><tr><th>Ürün / Kod</th><th>Depoda</th><th>Boyada</th><th>Toplam</th></tr></thead>
-      <tbody id="dashboard-table"><tr><td colspan="4" class="empty">Henüz ürün girilmedi</td></tr></tbody>
-    </table></div>
-  </div>
-  <div id="sec-depo" class="section">
-    <div class="card">
-      <div class="card-title"><i class="ti ti-plus"></i> Depoya Direkt Ürün Ekle</div>
-      <div class="card-sub">Boyadan geçmeden direkt depoya alınan ürünler için</div>
-      <div class="form-row">
-        <div class="fg"><label>Ürün Adı</label><input type="text" id="d-name" placeholder="Örn: Kapı Kolu"></div>
-        <div class="fg"><label>Ürün Kodu</label><input type="text" id="d-code" placeholder="Örn: KP-001"></div>
-        <div class="fg sm"><label>Adet</label><input type="number" id="d-qty" min="1" value="1"></div>
-        <button class="btn primary" onclick="addToDepo()"><i class="ti ti-check"></i> Ekle</button>
-      </div>
-    </div>
-    <div class="sec-title">Depo Stok Listesi</div>
-    <div class="tcard"><table>
-      <thead><tr><th>Ürün Adı</th><th>Kod</th><th>Depoda</th><th>Boyada</th><th></th></tr></thead>
-      <tbody id="depo-table"><tr><td colspan="5" class="empty">Henüz ürün yok</td></tr></tbody>
-    </table></div>
-  </div>
-  <div id="sec-boya" class="section">
-    <div class="card">
-      <div class="card-title"><i class="ti ti-droplet"></i> Yeni Üretilen Ürünü Boyaya Gönder</div>
-      <div class="card-sub">Depo stoğundan düşülmez — boyadan döndüğünde depoya eklenir</div>
-      <div class="form-row">
-        <div class="fg"><label>Ürün Adı</label><input type="text" id="b-name" placeholder="Örn: Kapı Kolu"></div>
-        <div class="fg"><label>Ürün Kodu</label><input type="text" id="b-code" placeholder="Örn: KP-001"></div>
-        <div class="fg sm"><label>Adet</label><input type="number" id="b-qty" min="1" value="1"></div>
-        <button class="btn amber" onclick="sendToPaint()"><i class="ti ti-arrow-right"></i> Boyaya</button>
-      </div>
-    </div>
-    <div class="sec-title">Şu An Boyada Bekleyenler</div>
-    <div class="tcard"><table>
-      <thead><tr><th>Ürün</th><th>Kod</th><th>Gönderilme</th><th>Boyada</th></tr></thead>
-      <tbody id="boya-table"><tr><td colspan="4" class="empty">Boyada bekleyen yok</td></tr></tbody>
-    </table></div>
-  </div>
-  <div id="sec-return" class="section">
-    <div class="card">
-      <div class="card-title"><i class="ti ti-arrow-back"></i> Boyadan Gelen Ürünü Depoya Al</div>
-      <div class="card-sub">Boyada bekleyen sayısı azalır, depoya otomatik eklenir</div>
-      <div class="form-row">
-        <div class="fg"><label>Boyada Olan Ürün</label><select id="r-product"><option value="">— Seçiniz —</option></select></div>
-        <div class="fg sm"><label>Adet</label><input type="number" id="r-qty" min="1" value="1"></div>
-        <button class="btn success" onclick="returnFromPaint()"><i class="ti ti-check"></i> Depoya Al</button>
-      </div>
-    </div>
-    <div class="sec-title">Dönüş Bekleyenler</div>
-    <div class="tcard"><table>
-      <thead><tr><th>Ürün</th><th>Kod</th><th>Boyada</th><th>İlk Gönderim</th></tr></thead>
-      <tbody id="return-table"><tr><td colspan="4" class="empty">Boyada bekleyen yok</td></tr></tbody>
-    </table></div>
-  </div>
-  <div id="sec-logs" class="section">
-    <div class="top-bar">
-      <div class="sec-title" style="margin:0">İşlem Geçmişi</div>
-      <button class="btn danger" onclick="clearLogs()"><i class="ti ti-trash"></i> Temizle</button>
-    </div>
-    <div class="tcard" style="padding:12px 16px">
-      <div id="logs-list"><div class="empty">Henüz kayıt yok</div></div>
-    </div>
-  </div>
-</div>
-<script>
-const STORE_KEY = 'depo-shared-v1';
-let state = { products:{}, paintQueue:{}, logs:[] };
+  <header>
+    <h1>Depo Stok Takip</h1>
+    <div id="connectionStatus">Bağlantı kontrol ediliyor...</div>
+  </header>
 
-async function loadState(){
-  try{ const r=localStorage.getItem(STORE_KEY); if(r) state=JSON.parse(r); }catch(e){}
-}
-function saveState(){
-  try{
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    document.getElementById('last-update').textContent='güncellendi: '+new Date().toLocaleTimeString('tr-TR');
-  }catch(e){}
-}
-const bc = typeof BroadcastChannel!=='undefined' ? new BroadcastChannel('depo-sync') : null;
-if(bc){ bc.onmessage=e=>{ if(e.data&&e.data.type==='state-update'){ state=e.data.state; render(); document.getElementById('last-update').textContent='senkronize: '+new Date().toLocaleTimeString('tr-TR'); } }; }
-function broadcastState(){ if(bc) bc.postMessage({type:'state-update',state}); saveState(); }
-function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
-function addLog(type,text){ state.logs.unshift({time:new Date().toLocaleString('tr-TR'),type,text}); if(state.logs.length>300) state.logs=state.logs.slice(0,300); }
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('ozet')">Özet</button>
+      <button class="tab-btn" onclick="showTab('boyayaGonder')">Boyaya Gönder</button>
+      <button class="tab-btn" onclick="showTab('boyadanDon')">Boyadan Dön</button>
+      <button class="tab-btn" onclick="showTab('stok')">Depo Stok</button>
+      <button class="tab-btn" onclick="showTab('kayitlar')">Kayıtlar</button>
+    </div>
 
-function addToDepo(){
-  const name=document.getElementById('d-name').value.trim();
-  const code=document.getElementById('d-code').value.trim()||('KOD-'+Date.now());
-  const qty=parseInt(document.getElementById('d-qty').value)||1;
-  if(!name){alert('Ürün adı giriniz!');return;}
-  if(!state.products[code]) state.products[code]={name,code,depot:0,paint:0};
-  state.products[code].depot+=qty;
-  addLog('depo','Depoya eklendi: '+name+' ('+code+') × '+qty);
-  document.getElementById('d-name').value=''; document.getElementById('d-code').value=''; document.getElementById('d-qty').value='1';
-  broadcastState(); render(); toast('✓ Depoya eklendi');
-}
-function sendToPaint(){
-  const name=document.getElementById('b-name').value.trim();
-  const code=document.getElementById('b-code').value.trim()||('KOD-'+Date.now());
-  const qty=parseInt(document.getElementById('b-qty').value)||1;
-  if(!name){alert('Ürün adı giriniz!');return;}
-  if(!state.products[code]) state.products[code]={name,code,depot:0,paint:0};
-  state.products[code].paint+=qty;
-  if(!state.paintQueue[code]) state.paintQueue[code]={name,code,firstDate:new Date().toLocaleDateString('tr-TR'),qty:0};
-  state.paintQueue[code].qty+=qty;
-  addLog('boya','Boyaya gönderildi: '+name+' ('+code+') × '+qty);
-  document.getElementById('b-name').value=''; document.getElementById('b-code').value=''; document.getElementById('b-qty').value='1';
-  broadcastState(); render(); toast('✓ Boyaya gönderildi');
-}
-function returnFromPaint(){
-  const key=document.getElementById('r-product').value;
-  const qty=parseInt(document.getElementById('r-qty').value)||1;
-  if(!key){alert('Ürün seçiniz!');return;}
-  const q=state.paintQueue[key];
-  if(!q||q.qty<qty){alert('Boyada bu kadar ürün yok! Mevcut: '+(q?q.qty:0));return;}
-  state.products[key].paint-=qty; state.products[key].depot+=qty;
-  state.paintQueue[key].qty-=qty;
-  if(state.paintQueue[key].qty<=0) delete state.paintQueue[key];
-  addLog('return','Boyadan depoya alındı: '+state.products[key].name+' ('+state.products[key].code+') × '+qty);
-  broadcastState(); render(); toast('✓ Depoya alındı');
-}
-function deleteProduct(key){
-  if(!confirm('Bu ürünü silmek istediğinizden emin misiniz?')) return;
-  addLog('silindi','Silindi: '+state.products[key].name);
-  delete state.products[key]; delete state.paintQueue[key];
-  broadcastState(); render(); toast('Ürün silindi');
-}
-function clearLogs(){ if(!confirm('Tüm kayıtlar silinecek?')) return; state.logs=[]; broadcastState(); renderLogs(); toast('Kayıtlar temizlendi'); }
+    <section id="ozet" class="tab-content">
+      <div class="grid">
+        <div class="card summary-card"><p>Depodaki Toplam</p><h2 id="toplamDepo">0</h2></div>
+        <div class="card summary-card"><p>Boyada Bekleyen</p><h2 id="toplamBoya">0</h2></div>
+        <div class="card summary-card"><p>Ürün Çeşidi</p><h2 id="urunCesidi">0</h2></div>
+      </div>
+      <div class="card">
+        <h3>Genel Durum</h3>
+        <input id="arama" placeholder="Ürün adı veya kod ara..." oninput="renderAll()" />
+        <div style="overflow:auto"><table id="durumTable"></table></div>
+      </div>
+      <button class="success" onclick="excelIndir()">Excel İndir</button>
+    </section>
 
-function render(){ renderStats();renderDashboard();renderDepoTable();renderBoyaTable();renderReturnTable();renderLogs();fillReturnSelect(); }
-function renderStats(){
-  let dep=0,pnt=0; Object.values(state.products).forEach(p=>{dep+=p.depot;pnt+=p.paint});
-  document.getElementById('stat-depo').textContent=dep;
-  document.getElementById('stat-boya').textContent=pnt;
-  document.getElementById('stat-total').textContent=dep+pnt;
-}
-function renderDashboard(){
-  const tb=document.getElementById('dashboard-table'); const keys=Object.keys(state.products);
-  if(!keys.length){tb.innerHTML='<tr><td colspan="4" class="empty">Henüz ürün girilmedi</td></tr>';return;}
-  tb.innerHTML=keys.map(k=>{const p=state.products[k];return`<tr><td><strong>${p.name}</strong><br><span style="font-size:11px;color:var(--text3);font-family:var(--mono)">${p.code}</span></td><td><span class="badge bg">${p.depot}</span></td><td>${p.paint>0?`<span class="badge ba">${p.paint}</span>`:'<span class="badge bgr">0</span>'}</td><td><span style="font-family:var(--mono);font-size:12px">${p.depot+p.paint}</span></td></tr>`;}).join('');
-}
-function renderDepoTable(){
-  const tb=document.getElementById('depo-table'); const keys=Object.keys(state.products);
-  if(!keys.length){tb.innerHTML='<tr><td colspan="5" class="empty">Henüz ürün yok</td></tr>';return;}
-  tb.innerHTML=keys.map(k=>{const p=state.products[k];return`<tr><td>${p.name}</td><td><span class="badge bb">${p.code}</span></td><td><span class="badge bg">${p.depot}</span></td><td>${p.paint>0?`<span class="badge ba">${p.paint}</span>`:'—'}</td><td><button class="btn danger" onclick="deleteProduct('${k}')"><i class="ti ti-trash"></i></button></td></tr>`;}).join('');
-}
-function renderBoyaTable(){
-  const tb=document.getElementById('boya-table'); const keys=Object.keys(state.paintQueue);
-  if(!keys.length){tb.innerHTML='<tr><td colspan="4" class="empty">Boyada bekleyen yok</td></tr>';return;}
-  tb.innerHTML=keys.map(k=>{const q=state.paintQueue[k];return`<tr><td>${q.name}</td><td><span class="badge bb">${q.code}</span></td><td>${q.firstDate}</td><td><span class="badge ba">${q.qty}</span></td></tr>`;}).join('');
-}
-function renderReturnTable(){
-  const tb=document.getElementById('return-table'); const keys=Object.keys(state.paintQueue);
-  if(!keys.length){tb.innerHTML='<tr><td colspan="4" class="empty">Boyada bekleyen yok</td></tr>';return;}
-  tb.innerHTML=keys.map(k=>{const q=state.paintQueue[k];return`<tr><td>${q.name}</td><td><span class="badge bb">${q.code}</span></td><td><span class="badge ba">${q.qty}</span></td><td>${q.firstDate}</td></tr>`;}).join('');
-}
-function fillReturnSelect(){
-  const sel=document.getElementById('r-product'); const prev=sel.value;
-  sel.innerHTML='<option value="">— Seçiniz —</option>';
-  Object.keys(state.paintQueue).forEach(k=>{const q=state.paintQueue[k];sel.innerHTML+=`<option value="${k}">${q.name} (${q.code}) — Boyada: ${q.qty}</option>`;});
-  if(prev) sel.value=prev;
-}
-function renderLogs(){
-  const el=document.getElementById('logs-list');
-  if(!state.logs.length){el.innerHTML='<div class="empty">Henüz kayıt yok</div>';return;}
-  const icons={depo:'ti-building-warehouse',boya:'ti-droplet',return:'ti-arrow-back',silindi:'ti-trash'};
-  const cls={depo:'bg',boya:'ba',return:'bb',silindi:'bgr'};
-  el.innerHTML=state.logs.map(l=>`<div class="log-entry"><span class="log-time">${l.time}</span><span class="badge ${cls[l.type]||'bgr'}" style="font-size:10px"><i class="ti ${icons[l.type]||'ti-info-circle'}"></i></span><span style="font-size:12px;color:var(--text2)">${l.text}</span></div>`).join('');
-}
-function switchTab(tab){
-  const tabs=['dashboard','depo','boya','return','logs'];
-  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===tab));
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.getElementById('sec-'+tab).classList.add('active');
-}
-function exportExcel(){
-  if(typeof XLSX==='undefined'){alert('Kütüphane yükleniyor...');return;}
-  const wb=XLSX.utils.book_new();
-  const stock=[['Ürün Adı','Ürün Kodu','Depoda','Boyada','Toplam']];
-  Object.values(state.products).forEach(p=>stock.push([p.name,p.code,p.depot,p.paint,p.depot+p.paint]));
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(stock),'Stok Durumu');
-  const paint=[['Ürün Adı','Ürün Kodu','İlk Gönderim','Boyada Adet']];
-  Object.values(state.paintQueue).forEach(q=>paint.push([q.name,q.code,q.firstDate,q.qty]));
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(paint),'Boyada Bekleyenler');
-  const logs=[['Tarih/Saat','İşlem','Detay']];
-  state.logs.forEach(l=>logs.push([l.time,l.type==='depo'?'Depo Girişi':l.type==='boya'?'Boyaya Gönderildi':l.type==='return'?'Boyadan Döndü':'Silindi',l.text]));
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(logs),'Kayıtlar');
-  XLSX.writeFile(wb,'Depo_Stok_'+new Date().toLocaleDateString('tr-TR').replace(/\./g,'-')+'.xlsx');
-}
-setInterval(()=>{
-  try{const raw=localStorage.getItem(STORE_KEY);if(raw){const fresh=JSON.parse(raw);if(JSON.stringify(fresh)!==JSON.stringify(state)){state=fresh;render();document.getElementById('last-update').textContent='senkronize: '+new Date().toLocaleTimeString('tr-TR');}}}catch(e){}
-},5000);
-(async()=>{ await loadState(); render(); document.getElementById('loading-overlay').style.display='none'; document.getElementById('last-update').textContent='hazır — '+new Date().toLocaleTimeString('tr-TR'); })();
-</script>
+    <section id="boyayaGonder" class="tab-content hidden">
+      <div class="card">
+        <h3>Yeni Üretilen Ürünü Boyaya Gönder</h3>
+        <div class="status">Bu işlem depo stoğundan düşmez. Yeni üretim direkt boyaya gider.</div>
+        <label>Ürün Kodu</label><input id="bgKod" placeholder="Örn: K001" />
+        <label>Ürün Adı</label><input id="bgAd" placeholder="Örn: Baza Kasa 160x200" />
+        <label>Adet</label><input id="bgAdet" type="number" min="1" />
+        <label>Personel</label><input id="bgPersonel" placeholder="İşlemi yapan kişi" />
+        <button class="warning" onclick="boyayaGonder()">Boyaya Gönder</button>
+      </div>
+    </section>
+
+    <section id="boyadanDon" class="tab-content hidden">
+      <div class="card">
+        <h3>Boyadan Gelen Ürünü Depoya Al</h3>
+        <label>Boyadaki Ürün</label><select id="bdUrun"></select>
+        <label>Gelen Adet</label><input id="bdAdet" type="number" min="1" />
+        <label>Personel</label><input id="bdPersonel" placeholder="İşlemi yapan kişi" />
+        <button class="success" onclick="boyadanDon()">Depoya Al</button>
+      </div>
+    </section>
+
+    <section id="stok" class="tab-content hidden">
+      <div class="card">
+        <h3>Direkt Depo Girişi</h3>
+        <label>Ürün Kodu</label><input id="dsKod" placeholder="Örn: K001" />
+        <label>Ürün Adı</label><input id="dsAd" placeholder="Örn: Baza Kasa 160x200" />
+        <label>Adet</label><input id="dsAdet" type="number" min="1" />
+        <label>Personel</label><input id="dsPersonel" placeholder="İşlemi yapan kişi" />
+        <button class="primary" onclick="depoGirisi()">Depoya Ekle</button>
+      </div>
+    </section>
+
+    <section id="kayitlar" class="tab-content hidden">
+      <div class="card">
+        <h3>İşlem Kayıtları</h3>
+        <div style="overflow:auto"><table id="kayitTable"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getDatabase, ref, onValue, set, push, update } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    // BURAYI FIREBASE'DEN ALDIĞINIZ BİLGİLERLE DEĞİŞTİRİN
+ const firebaseConfig = {
+  apiKey: "AIzaSyASGpJJBWTPNab8DEIammA9tA29vDSIoY0",
+  authDomain: "depo-takip-d3d72.firebaseapp.com",
+  databaseURL: "https://depo-takip-d3d72-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "depo-takip-d3d72",
+  storageBucket: "depo-takip-d3d72.firebasestorage.app",
+  messagingSenderId: "24639258187",
+  appId: "1:24639258187:web:7aa2dfd0b3e4c88a4fd7ce"
+};
+    let db;
+    let stoklar = {};
+    let kayitlar = {};
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+      document.getElementById('connectionStatus').innerText = 'Firebase bağlantısı aktif';
+
+      onValue(ref(db, 'stoklar'), snap => {
+        stoklar = snap.val() || {};
+        renderAll();
+      });
+
+      onValue(ref(db, 'kayitlar'), snap => {
+        kayitlar = snap.val() || {};
+        renderAll();
+      });
+    } catch (err) {
+      document.getElementById('connectionStatus').innerText = 'Firebase bağlantı hatası: ' + err.message;
+    }
+
+    function keyOlustur(kod, ad) {
+      return (kod || '').trim().toUpperCase() + '___' + (ad || '').trim().toUpperCase();
+    }
+
+    function tarih() {
+      return new Date().toLocaleString('tr-TR');
+    }
+
+    async function kayitEkle(tip, kod, ad, adet, personel) {
+      const r = push(ref(db, 'kayitlar'));
+      await set(r, { tip, kod, ad, adet: Number(adet), personel: personel || '-', tarih: tarih() });
+    }
+
+    window.boyayaGonder = async function() {
+      const kod = bgKod.value.trim();
+      const ad = bgAd.value.trim();
+      const adet = Number(bgAdet.value);
+      const personel = bgPersonel.value.trim();
+      if (!kod || !ad || adet <= 0) return alert('Ürün kodu, ürün adı ve adet girin.');
+      const key = keyOlustur(kod, ad);
+      const mevcut = stoklar[key] || { kod, ad, depo: 0, boya: 0 };
+      mevcut.boya = Number(mevcut.boya || 0) + adet;
+      mevcut.kod = kod;
+      mevcut.ad = ad;
+      await set(ref(db, 'stoklar/' + key), mevcut);
+      await kayitEkle('BOYAYA GÖNDERİLDİ', kod, ad, adet, personel);
+      bgKod.value = bgAd.value = bgAdet.value = bgPersonel.value = '';
+      alert('Ürün boyaya gönderildi.');
+    }
+
+    window.boyadanDon = async function() {
+      const key = bdUrun.value;
+      const adet = Number(bdAdet.value);
+      const personel = bdPersonel.value.trim();
+      if (!key || adet <= 0) return alert('Ürün ve adet seçin.');
+      const mevcut = stoklar[key];
+      if (!mevcut) return alert('Ürün bulunamadı.');
+      if (adet > Number(mevcut.boya || 0)) return alert('Gelen adet, boyada bekleyen adetten fazla olamaz.');
+      mevcut.boya = Number(mevcut.boya || 0) - adet;
+      mevcut.depo = Number(mevcut.depo || 0) + adet;
+      await update(ref(db, 'stoklar/' + key), mevcut);
+      await kayitEkle('BOYADAN GELDİ / DEPOYA ALINDI', mevcut.kod, mevcut.ad, adet, personel);
+      bdAdet.value = bdPersonel.value = '';
+      alert('Ürün depoya alındı.');
+    }
+
+    window.depoGirisi = async function() {
+      const kod = dsKod.value.trim();
+      const ad = dsAd.value.trim();
+      const adet = Number(dsAdet.value);
+      const personel = dsPersonel.value.trim();
+      if (!kod || !ad || adet <= 0) return alert('Ürün kodu, ürün adı ve adet girin.');
+      const key = keyOlustur(kod, ad);
+      const mevcut = stoklar[key] || { kod, ad, depo: 0, boya: 0 };
+      mevcut.depo = Number(mevcut.depo || 0) + adet;
+      mevcut.kod = kod;
+      mevcut.ad = ad;
+      await set(ref(db, 'stoklar/' + key), mevcut);
+      await kayitEkle('DİREKT DEPO GİRİŞİ', kod, ad, adet, personel);
+      dsKod.value = dsAd.value = dsAdet.value = dsPersonel.value = '';
+      alert('Depo stoğu eklendi.');
+    }
+
+    window.showTab = function(id) {
+      document.querySelectorAll('.tab-content').forEach(x => x.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      document.getElementById(id).classList.remove('hidden');
+      event.target.classList.add('active');
+      renderAll();
+    }
+
+    window.renderAll = function() {
+      const liste = Object.entries(stoklar).map(([key, v]) => ({ key, ...v }));
+      const arama = (document.getElementById('arama')?.value || '').toLowerCase();
+      const filtreli = liste.filter(x => (x.kod + ' ' + x.ad).toLowerCase().includes(arama));
+
+      toplamDepo.innerText = liste.reduce((t, x) => t + Number(x.depo || 0), 0);
+      toplamBoya.innerText = liste.reduce((t, x) => t + Number(x.boya || 0), 0);
+      urunCesidi.innerText = liste.length;
+
+      durumTable.innerHTML = '<tr><th>Kod</th><th>Ürün</th><th>Depo</th><th>Boyada</th></tr>' +
+        filtreli.map(x => `<tr><td>${x.kod}</td><td>${x.ad}</td><td>${x.depo || 0}</td><td>${x.boya || 0}</td></tr>`).join('');
+
+      const boyadakiler = liste.filter(x => Number(x.boya || 0) > 0);
+      bdUrun.innerHTML = '<option value="">Seçiniz</option>' + boyadakiler.map(x => `<option value="${x.key}">${x.kod} - ${x.ad} / Boyada: ${x.boya}</option>`).join('');
+
+      const kayitListe = Object.values(kayitlar).reverse();
+      kayitTable.innerHTML = '<tr><th>Tarih</th><th>İşlem</th><th>Kod</th><th>Ürün</th><th>Adet</th><th>Personel</th></tr>' +
+        kayitListe.map(x => `<tr><td>${x.tarih}</td><td>${x.tip}</td><td>${x.kod}</td><td>${x.ad}</td><td>${x.adet}</td><td>${x.personel}</td></tr>`).join('');
+    }
+
+    window.excelIndir = function() {
+      let csv = 'STOK DURUMU\nKod;Ürün;Depo;Boyada\n';
+      Object.values(stoklar).forEach(x => csv += `${x.kod};${x.ad};${x.depo || 0};${x.boya || 0}\n`);
+      csv += '\nKAYITLAR\nTarih;İşlem;Kod;Ürün;Adet;Personel\n';
+      Object.values(kayitlar).forEach(x => csv += `${x.tarih};${x.tip};${x.kod};${x.ad};${x.adet};${x.personel}\n`);
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'depo-stok-takip.csv';
+      a.click();
+    }
+  </script>
 </body>
 </html>
